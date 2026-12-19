@@ -45,9 +45,10 @@ export function usePeriodFilter(): PeriodFilterState {
   };
 }
 
-export default function PeriodFilter({ state }: { state: PeriodFilterState }) {
+export default function PeriodFilter({ state, dashboard = false }: { state: PeriodFilterState; dashboard?: boolean }) {
   const { t } = useTranslation();
-  const { mode, month, year, setMode, setMonth, setYear } = state;
+  const mode = dashboard && state.mode === "all" ? "monthly" : state.mode;
+  const { month, year, setMode, setMonth, setYear } = state;
   const years = useMemo(() => {
     const options = yearOptions();
     return options.includes(year)
@@ -56,19 +57,19 @@ export default function PeriodFilter({ state }: { state: PeriodFilterState }) {
   }, [year]);
 
   return (
-    <div className="toolbar">
-      <select value={mode} onChange={(e) => setMode(e.target.value as PeriodMode)}>
+    <div className="toolbar period-filter">
+      <select aria-label={t("home.period")} value={mode} onChange={(e) => setMode(e.target.value as PeriodMode)}>
         <option value="monthly">{t("common.monthly")}</option>
         <option value="annual">{t("common.annual")}</option>
-        <option value="all">{t("common.allTime")}</option>
+        {!dashboard && <option value="all">{t("common.allTime")}</option>}
       </select>
       {mode === "monthly" && (
-        <select value={month} onChange={(e) => setMonth(Number(e.target.value))}>
+        <select aria-label={t("home.month")} value={month} onChange={(e) => setMonth(Number(e.target.value))}>
           {months().map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
         </select>
       )}
       {mode !== "all" && (
-        <select value={year} onChange={(e) => setYear(Number(e.target.value))}>
+        <select aria-label={t("home.year")} value={year} onChange={(e) => setYear(Number(e.target.value))}>
           {years.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>
       )}

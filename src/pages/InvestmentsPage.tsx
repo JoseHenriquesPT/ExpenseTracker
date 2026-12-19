@@ -11,7 +11,6 @@ import { useOnline } from "../lib/useOnline";
 import { confirm } from "../lib/confirm";
 import { useBusy } from "../lib/useBusy";
 import PeriodFilter, { usePeriodFilter } from "../components/PeriodFilter";
-import BackHome from "../components/BackHome";
 
 const SCOPES: Scope[] = ["Common", "P1", "P2"];
 type TradeField = "value" | "price" | "units";
@@ -133,7 +132,6 @@ export default function InvestmentsPage() {
 
   return (
     <div>
-      <BackHome />
       <h2>{t("investments.title")}</h2>
       <p className="subtitle">{t("investments.subtitle")}</p>
 

@@ -41,6 +41,11 @@ const pt: typeof en = {
   },
 
   home: {
+    overview: "Resumo",
+    period: "Período",
+    month: "Mês",
+    year: "Ano",
+    breakdown: "Distribuição",
     brand: "Expense Tracker",
     links: {
       expenses: "Despesas e Poupanças",

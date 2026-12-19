@@ -26,7 +26,6 @@ import {
   setCurrency,
   useCurrency,
 } from "../lib/currency";
-import BackHome from "../components/BackHome";
 import TypedConfirmDialog from "../components/TypedConfirmDialog";
 
 type ListKey = Extract<
@@ -172,7 +171,6 @@ export default function SettingsPage() {
 
   return (
     <div>
-      <BackHome />
       <h2>{t("settings.title")}</h2>
       <p className="subtitle">
         {household?.kind === "single"

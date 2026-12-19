@@ -12,7 +12,6 @@ import { safeUrl } from "../lib/links";
 import { useOnline } from "../lib/useOnline";
 import { confirm } from "../lib/confirm";
 import { useBusy } from "../lib/useBusy";
-import BackHome from "../components/BackHome";
 import { usePeriodFilter } from "../components/PeriodFilter";
 
 const EMPTY_LINK: PlannedLink = { text: "", url: "" };
@@ -69,7 +68,6 @@ export default function PlannedPage() {
 
   return (
     <div>
-      <BackHome />
       <h2>{t("planned.title")}</h2>
       <p className="subtitle">
         <Trans

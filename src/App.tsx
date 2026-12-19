@@ -1,3 +1,5 @@
+import Navigation from "./components/Navigation";
+import { ScrollRestoration } from "react-router-dom";
 import { useEffect } from "react";
 import { Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -30,6 +32,8 @@ export default function App() {
 
   return (
     <div className="app" data-currency={currency}>
+      <Navigation />
+      <ScrollRestoration />
       <main className="content">
         {!online && (
           <div className="offline-banner" role="status">

@@ -10,7 +10,6 @@ import { useOnline } from "../lib/useOnline";
 import { confirm } from "../lib/confirm";
 import { useBusy } from "../lib/useBusy";
 import PeriodFilter, { usePeriodFilter } from "../components/PeriodFilter";
-import BackHome from "../components/BackHome";
 import HistoryEntryDialog, {
   type HistoryKind,
   type HistoryRow,
@@ -141,7 +140,6 @@ export default function HistoryPage() {
 
   return (
     <div>
-      <BackHome />
       <h2>{t("history.title")}</h2>
       <p className="subtitle">{t("history.subtitle")}</p>
 

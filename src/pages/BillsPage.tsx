@@ -12,7 +12,6 @@ import { useOnline } from "../lib/useOnline";
 import { confirm } from "../lib/confirm";
 import { useBusy } from "../lib/useBusy";
 import PeriodFilter, { usePeriodFilter } from "../components/PeriodFilter";
-import BackHome from "../components/BackHome";
 import EntryEditDialog from "../components/EntryEditDialog";
 import RecurringDeleteDialog from "../components/RecurringDeleteDialog";
 
@@ -113,7 +112,6 @@ export default function BillsPage() {
 
   return (
     <div>
-      <BackHome />
       <h2>{t("bills.title")}</h2>
       <p className="subtitle">
         {single ? (

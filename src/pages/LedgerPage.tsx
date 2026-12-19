@@ -13,7 +13,6 @@ import { useOnline } from "../lib/useOnline";
 import { confirm } from "../lib/confirm";
 import { useBusy } from "../lib/useBusy";
 import PeriodFilter, { usePeriodFilter } from "../components/PeriodFilter";
-import BackHome from "../components/BackHome";
 import EntryEditDialog from "../components/EntryEditDialog";
 import RecurringDeleteDialog from "../components/RecurringDeleteDialog";
 
@@ -216,7 +215,6 @@ export default function LedgerPage({ tabs }: { tabs: Kind[] }) {
 
   return (
     <div>
-      <BackHome />
       <h2>{pageTitle}</h2>
       {visibleTabs.length > 1 && (
         <div className="segmented" style={{ marginBottom: 12 }}>

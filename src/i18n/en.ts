@@ -44,6 +44,11 @@ const en = {
   },
 
   home: {
+    overview: "Overview",
+    period: "Period",
+    month: "Month",
+    year: "Year",
+    breakdown: "Breakdown",
     brand: "Expense Tracker",
     links: {
       expenses: "Expenses & Savings",

@@ -42,6 +42,11 @@ const pl: typeof en = {
   },
 
   home: {
+    overview: "Przegląd",
+    period: "Okres",
+    month: "Miesiąc",
+    year: "Rok",
+    breakdown: "Zestawienie",
     brand: "Expense Tracker",
     links: {
       expenses: "Wydatki i oszczędności",

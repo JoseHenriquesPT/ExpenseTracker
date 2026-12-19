@@ -13,14 +13,14 @@ import {
   type CategoryTotal, type IncomeSplit, type Settlement, type SplitSettings,
 } from "../lib/finance";
 import { fmtMoney } from "../lib/format";
-import { modeText, months, monthName, personName, yearOptions } from "../lib/labels";
+import { modeText, monthName, personName } from "../lib/labels";
 import { useOnline } from "../lib/useOnline";
 import { confirm } from "../lib/confirm";
 import { useBusy } from "../lib/useBusy";
-import { usePeriodFilter } from "../components/PeriodFilter";
+import PeriodFilter, { usePeriodFilter } from "../components/PeriodFilter";
 
 const PIE_COLORS = [
-  "#6c8cff", "#43c59e", "#ffb454", "#ff6b6b", "#b888ff",
+  "#859aff", "#43c59e", "#ffb454", "#ff6b6b", "#b888ff",
   "#4fd1c5", "#f6c177", "#eb6f92", "#9ccfd8", "#c4a7e7",
 ];
 
@@ -96,11 +96,6 @@ export default function Dashboard() {
     return computeSettlement({ income, expenses, bills, settlements, split }, start, end);
   }, [ready, start, end, income, expenses, bills, settlements, split?.method, split?.customShareP1]);
 
-  const years = useMemo(() => {
-    const options = yearOptions();
-    return options.includes(year) ? options : [...options, year].sort((a, b) => a - b);
-  }, [year]);
-
   if (!overview || !splits || !settlement || !config)
     return <div className="empty">{t("common.loading")}</div>;
 
@@ -130,7 +125,11 @@ export default function Dashboard() {
     !single && (config.settlementMethod ?? "proportional") !== "none";
 
   return (
-    <div>
+    <div className="overview">
+      <header className="overview-head">
+        <h1>{t("home.overview")}</h1>
+        <PeriodFilter state={filter} dashboard />
+      </header>
       <div className="cards">
         <Card label={t("dashboard.card.totalIncome")} value={overview.totalIncome} tone="pos" />
         <Card label={labels.expenses} value={overview.totalExpenses} tone="neg" />
@@ -161,6 +160,7 @@ export default function Dashboard() {
           invested and what they saved. The switch turns every card into a
           name / amount / share list instead. */}
       <div className="charts-head">
+        <h2>{t("home.breakdown")}</h2>
         <div className="segmented" role="group" aria-label={t("dashboard.view.label")}>
           <button
             className={asList ? "seg" : "seg active"}
@@ -201,37 +201,21 @@ export default function Dashboard() {
         <h3>{t("dashboard.totals")}</h3>
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={totalsBar}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#2a2f4a" />
-            <XAxis dataKey="name" stroke="#9aa0bd" />
-            <YAxis stroke="#9aa0bd" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+            <XAxis dataKey="name" stroke="var(--muted)" />
+            <YAxis stroke="var(--muted)" />
             <Tooltip
               formatter={(v: number) => fmtMoney(v)}
-              contentStyle={{ background: "#171a2b", border: "1px solid #2a2f4a" }}
+              contentStyle={{ background: "var(--panel)", border: "1px solid var(--border)" }}
               itemStyle={{ color: "#e7e9f3" }}
               labelStyle={{ color: "#e7e9f3" }}
             />
             <Legend />
-            <Bar dataKey="value" name={t("dashboard.bar.amount")} fill="#6c8cff" radius={[6, 6, 0, 0]} />
+            <Bar dataKey="value" name={t("dashboard.bar.amount")} fill="#859aff" radius={[6, 6, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
 
-      {/* Period controls live at the bottom so the numbers are the first thing
-          you see; the person switcher stays at the top as the view tab. */}
-      <div className="toolbar" style={{ marginTop: 16, marginBottom: 0 }}>
-        <select value={mode} onChange={(e) => filter.setMode(e.target.value as Mode)}>
-          <option value="monthly">{t("common.monthly")}</option>
-          <option value="annual">{t("common.annual")}</option>
-        </select>
-        {mode === "monthly" && (
-          <select value={month} onChange={(e) => filter.setMonth(Number(e.target.value))}>
-            {months().map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-          </select>
-        )}
-        <select value={year} onChange={(e) => filter.setYear(Number(e.target.value))}>
-          {years.map((y) => <option key={y} value={y}>{y}</option>)}
-        </select>
-      </div>
     </div>
   );
 }
@@ -361,7 +345,7 @@ function SettlementPanel({
         </p>
       )}
 
-      <table style={{ marginTop: 12 }}>
+      <table className="cards-on-mobile settlement-table" style={{ marginTop: 12 }}>
         <thead>
           <tr>
             <th></th>
@@ -379,11 +363,11 @@ function SettlementPanel({
                      fair={s.fairP2} paid={s.paidP2} balance={-s.balanceP1} pct={pct} />
           <tr>
             <td><strong>{t("dashboard.settlement.sharedPool")}</strong></td>
-            <td className="num"><strong>{fmtMoney(s.totalIncome)}</strong></td>
-            <td className="num">100%</td>
-            <td className="num"><strong>{fmtMoney(s.pool)}</strong></td>
-            <td className="num"><strong>{fmtMoney(s.pool)}</strong></td>
-            <td className="num">{fmtMoney(0)}</td>
+            <td data-label={t("dashboard.settlement.income")} className="num"><strong>{fmtMoney(s.totalIncome)}</strong></td>
+            <td data-label={t("dashboard.settlement.share")} className="num">100%</td>
+            <td data-label={t("dashboard.settlement.fairShare")} className="num"><strong>{fmtMoney(s.pool)}</strong></td>
+            <td data-label={t("dashboard.settlement.paid")} className="num"><strong>{fmtMoney(s.pool)}</strong></td>
+            <td data-label={t("dashboard.settlement.balance")} className="num">{fmtMoney(0)}</td>
           </tr>
         </tbody>
       </table>
@@ -400,14 +384,15 @@ function SettleRow({
   name: string; income: number; share: number; fair: number;
   paid: number; balance: number; pct: (x: number) => string;
 }) {
+  const { t } = useTranslation();
   return (
     <tr>
       <td><strong>{name}</strong></td>
-      <td className="num">{fmtMoney(income)}</td>
-      <td className="num">{pct(share)}</td>
-      <td className="num">{fmtMoney(fair)}</td>
-      <td className="num">{fmtMoney(paid)}</td>
-      <td className={"num " + (balance > 0 ? "pos" : balance < 0 ? "neg" : "")}>
+      <td data-label={t("dashboard.settlement.income")} className="num">{fmtMoney(income)}</td>
+      <td data-label={t("dashboard.settlement.share")} className="num">{pct(share)}</td>
+      <td data-label={t("dashboard.settlement.fairShare")} className="num">{fmtMoney(fair)}</td>
+      <td data-label={t("dashboard.settlement.paid")} className="num">{fmtMoney(paid)}</td>
+      <td data-label={t("dashboard.settlement.balance")} className={"num " + (balance > 0 ? "pos" : balance < 0 ? "neg" : "")}>
         {balance > 0 ? "+" : ""}{fmtMoney(balance)}
       </td>
     </tr>
@@ -479,7 +464,9 @@ function PieCard({
               dataKey="value"
               nameKey="category"
               cy="42%"
-              outerRadius={80}
+              innerRadius={50}
+              outerRadius={78}
+              stroke="var(--panel)"
             >
               {rows.map((_, i) => (
                 <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
@@ -487,7 +474,7 @@ function PieCard({
             </Pie>
             <Tooltip
               formatter={(v: number) => fmtMoney(v)}
-              contentStyle={{ background: "#171a2b", border: "1px solid #2a2f4a" }}
+              contentStyle={{ background: "var(--panel)", border: "1px solid var(--border)" }}
               itemStyle={{ color: "#e7e9f3" }}
               labelStyle={{ color: "#e7e9f3" }}
             />

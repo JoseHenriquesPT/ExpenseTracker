@@ -149,8 +149,8 @@ function SignIn() {
 
   return (
     <Centered>
-      <div className="panel" style={{ maxWidth: 380, textAlign: "center" }}>
-        <h1 className="brand" style={{ marginTop: 0 }}>💰 Expense Tracker</h1>
+      <div className="panel sign-in">
+        <h1 className="brand" style={{ marginTop: 0 }}><img src="/favicon.svg" width="52" height="52" alt="" />{t("home.brand")}</h1>
         <p className="subtitle">{t("auth.signIn.prompt")}</p>
         <button
           className="primary"
@@ -179,6 +179,8 @@ function SignIn() {
             <div className="toolbar" style={{ marginBottom: 0 }}>
               <input
                 type="email"
+                autoComplete="email"
+                aria-label={t("auth.signIn.emailPlaceholder")}
                 placeholder={t("auth.signIn.emailPlaceholder")}
                 value={email}
                 disabled={busy}

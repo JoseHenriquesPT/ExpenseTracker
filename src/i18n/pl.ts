@@ -283,7 +283,8 @@ const pl: typeof en = {
       fairShare: "Sprawiedliwy udział",
       paid: "Wpłacone (z własnej kieszeni)",
       balance: "Saldo",
-      sharedPool: "Wspólna pula",
+      explanation: "Jak obliczamy rozliczenie?",
+      sharedPool: "Razem",
       footnote:
         "Pula = wspólne wydatki + rachunki oznaczone jako „Wspólne”. Oszczędności inwestowane nie wchodzą do puli. Sprawiedliwy udział = % dochodu × pula. Saldo na plus oznacza, że ta osoba wpłaciła za dużo i należy jej się zwrot.",
     },

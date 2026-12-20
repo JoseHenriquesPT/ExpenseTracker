@@ -277,7 +277,7 @@ function SettlementPanel({
   }
 
   return (
-    <div className="panel" style={{ marginBottom: 20 }}>
+    <div className="panel settlement-panel">
       <h3 style={{ marginTop: 0 }}>
         {t("dashboard.settlement.title", { period: periodLabel })}
       </h3>
@@ -345,56 +345,54 @@ function SettlementPanel({
         </p>
       )}
 
-      <table className="cards-on-mobile settlement-table" style={{ marginTop: 12 }}>
-        <thead>
-          <tr>
-            <th></th>
-            <th className="num">{t("dashboard.settlement.income")}</th>
-            <th className="num">{t("dashboard.settlement.share")}</th>
-            <th className="num">{t("dashboard.settlement.fairShare")}</th>
-            <th className="num">{t("dashboard.settlement.paid")}</th>
-            <th className="num">{t("dashboard.settlement.balance")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <SettleRow name={p1} income={s.incomeP1} share={s.shareP1}
-                     fair={s.fairP1} paid={s.paidP1} balance={s.balanceP1} pct={pct} />
-          <SettleRow name={p2} income={s.incomeP2} share={s.shareP2}
-                     fair={s.fairP2} paid={s.paidP2} balance={-s.balanceP1} pct={pct} />
-          <tr>
-            <td><strong>{t("dashboard.settlement.sharedPool")}</strong></td>
-            <td data-label={t("dashboard.settlement.income")} className="num"><strong>{fmtMoney(s.totalIncome)}</strong></td>
-            <td data-label={t("dashboard.settlement.share")} className="num">100%</td>
-            <td data-label={t("dashboard.settlement.fairShare")} className="num"><strong>{fmtMoney(s.pool)}</strong></td>
-            <td data-label={t("dashboard.settlement.paid")} className="num"><strong>{fmtMoney(s.pool)}</strong></td>
-            <td data-label={t("dashboard.settlement.balance")} className="num">{fmtMoney(0)}</td>
-          </tr>
-        </tbody>
-      </table>
-      <p className="subtitle" style={{ marginTop: 8, marginBottom: 0 }}>
+      <div className="settlement-scroll">
+        <table className="settlement-table">
+          <thead>
+            <tr>
+              <td />
+              <th scope="col">{p1}</th>
+              <th scope="col">{p2}</th>
+              <th scope="col">{t("dashboard.settlement.sharedPool")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <SettleRow label={t("dashboard.settlement.income")}
+              values={[s.incomeP1, s.incomeP2, s.totalIncome]} />
+            <SettleRow label={t("dashboard.settlement.share")}
+              values={[s.shareP1, s.shareP2, 1]} format={pct} />
+            <SettleRow label={t("dashboard.settlement.fairShare")}
+              values={[s.fairP1, s.fairP2, s.pool]} />
+            <SettleRow label={t("dashboard.settlement.paid")}
+              values={[s.paidP1, s.paidP2, s.pool]} />
+            <SettleRow label={t("dashboard.settlement.balance")}
+              values={[s.balanceP1, -s.balanceP1, 0]} balance />
+          </tbody>
+        </table>
+      </div>
+      <details>
+        <summary>{t("dashboard.settlement.explanation")}</summary>
         {t("dashboard.settlement.footnote")}
-      </p>
+      </details>
     </div>
   );
 }
 
 function SettleRow({
-  name, income, share, fair, paid, balance, pct,
+  label, values, format = fmtMoney, balance = false,
 }: {
-  name: string; income: number; share: number; fair: number;
-  paid: number; balance: number; pct: (x: number) => string;
+  label: string;
+  values: [number, number, number];
+  format?: (value: number) => string;
+  balance?: boolean;
 }) {
-  const { t } = useTranslation();
   return (
     <tr>
-      <td><strong>{name}</strong></td>
-      <td data-label={t("dashboard.settlement.income")} className="num">{fmtMoney(income)}</td>
-      <td data-label={t("dashboard.settlement.share")} className="num">{pct(share)}</td>
-      <td data-label={t("dashboard.settlement.fairShare")} className="num">{fmtMoney(fair)}</td>
-      <td data-label={t("dashboard.settlement.paid")} className="num">{fmtMoney(paid)}</td>
-      <td data-label={t("dashboard.settlement.balance")} className={"num " + (balance > 0 ? "pos" : balance < 0 ? "neg" : "")}>
-        {balance > 0 ? "+" : ""}{fmtMoney(balance)}
-      </td>
+      <th scope="row">{label}</th>
+      {values.map((value, index) => (
+        <td key={index} className={balance && value ? (value > 0 ? "pos" : "neg") : undefined}>
+          {balance && value > 0 ? "+" : ""}{format(value)}
+        </td>
+      ))}
     </tr>
   );
 }

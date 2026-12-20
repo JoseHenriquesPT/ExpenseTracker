@@ -279,7 +279,8 @@ const en = {
       fairShare: "Fair share",
       paid: "Paid (out of pocket)",
       balance: "Balance",
-      sharedPool: "Shared pool",
+      explanation: "How is the settlement calculated?",
+      sharedPool: "Total",
       footnote:
         "Pool = common expenses + bills tagged “Common”. Savings into investments are not pooled. Fair share = income % × pool. A positive balance means that person overpaid and is owed.",
     },

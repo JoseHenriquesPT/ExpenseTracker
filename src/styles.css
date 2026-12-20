@@ -204,7 +204,34 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .tag { display: inline-flex; gap: 6px; align-items: center; background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; }
 .tag button { padding: 0 4px; background: transparent; border: none; color: var(--muted); }
 
-.settle-result { font-size: 18px; padding: 10px 14px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.settlement-panel { margin-bottom: 20px; }
+.settlement-panel h3 { margin-bottom: 10px; }
+.settlement-scroll { overflow-x: auto; margin: 8px 0; }
+.settlement-scroll .settlement-table { min-width: 0; font-variant-numeric: tabular-nums; }
+.settlement-table :is(td, th) { padding: 6px 8px; text-align: right; }
+.settlement-table th {
+  width: 25%;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: inherit;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+.settlement-table tbody th { text-align: left; padding-left: 0; }
+.settlement-table thead th { color: var(--text); }
+.settlement-table td { white-space: nowrap; }
+.settlement-table tr > :last-child { background: var(--panel-2); font-weight: 600; }
+.settlement-table tbody tr:last-child { font-weight: 700; }
+.settlement-panel details { color: var(--muted); font-size: 13px; }
+.settlement-panel summary { cursor: pointer; color: var(--accent); padding-block: 4px; }
+@media (max-width: 520px) {
+  .settlement-panel { padding: 10px; }
+  .settlement-table { font-size: clamp(11px, 3.1vw, 14px); }
+  .settlement-table :is(td, th) { padding: 6px 3px; }
+  .settlement-panel .settle-result { font-size: 14px; padding: 8px; gap: 6px; }
+  .settle-result > .value { flex: 1 1 135px; overflow-wrap: anywhere; }
+}
+.settle-result { font-size: 16px; padding: 10px 14px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .settle-result .amount { color: var(--accent); }
 .settle-result .subtitle { font-size: 13px; }
 .settle-actions { display: flex; gap: 8px; flex-shrink: 0; }
@@ -548,8 +575,6 @@ input[type="range"]:disabled { accent-color: var(--muted); cursor: not-allowed; 
   .cards-on-mobile tr td:last-child { border-bottom: none; }
 
   /* The data-label becomes the field label on the left of each row. */
-  .settlement-table td { flex-wrap: wrap; overflow-wrap: anywhere; }
-  .settlement-table td:first-child { font-size: 16px; }
   .cards-on-mobile td[data-label]::before {
     content: attr(data-label);
     flex: 0 0 auto;

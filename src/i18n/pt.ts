@@ -279,7 +279,8 @@ const pt: typeof en = {
       fairShare: "Parte justa",
       paid: "Pago (de bolso)",
       balance: "Saldo",
-      sharedPool: "Fundo comum",
+      explanation: "Como é calculado o acerto?",
+      sharedPool: "Total",
       footnote:
         "Fundo comum = despesas comuns + contas marcadas como “Comuns”. Poupanças para investimentos não entram no fundo. Parte justa = % do rendimento × fundo. Um saldo positivo significa que essa pessoa pagou a mais e tem direito a receber.",
     },

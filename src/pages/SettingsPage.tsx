@@ -40,7 +40,10 @@ const LISTS = [
   { key: "plannedTags", titleKey: "settings.lists.planned" },
 ] as const;
 
+const sections = ["preferences", "household", "categories", "data"] as const;
+
 export default function SettingsPage() {
+  const [active, setActive] = useState<typeof sections[number]>("preferences");
   const { t } = useTranslation();
   const online = useOnline();
   const config = useLiveQuery(() => db.config.get({ key: "config" }), []);
@@ -170,205 +173,226 @@ export default function SettingsPage() {
   if (!config) return <div className="empty">{t("common.loading")}</div>;
 
   return (
-    <div>
+    <div className="settings">
       <h2>{t("settings.title")}</h2>
       <p className="subtitle">
         {household?.kind === "single"
           ? t("settings.subtitleSingle")
           : t("settings.subtitleCouple")}
       </p>
-
-      <div className="panel" style={{ marginBottom: 24 }}>
-        <h3 style={{ marginTop: 0 }}>{t("settings.language.title")}</h3>
-        <div className="choice-row" role="group" aria-label={t("settings.language.title")}>
-          {LANGUAGES.map((code) => (
-            <button
-              key={code}
-              type="button"
-              className={activeLanguage === code ? "choice active" : "choice"}
-              aria-pressed={activeLanguage === code}
-              lang={code === "pt" ? "pt-PT" : code}
-              onClick={() => void setLanguage(code)}
-            >
-              {t(`settings.language.${code}`)}
-            </button>
-          ))}
-        </div>
-        <p className="subtitle" style={{ marginBottom: 0 }}>
-          {t("settings.language.subtitle")}
-        </p>
-      </div>
-
-      <div className="panel" style={{ marginBottom: 24 }}>
-        <h3 style={{ marginTop: 0 }}>{t("settings.currency.title")}</h3>
-        <div className="choice-row" role="group" aria-label={t("settings.currency.title")}>
-          {currencyChoices().map((code) => (
-            <button
-              key={code}
-              type="button"
-              className={!customOpen && activeCurrency === code ? "choice active" : "choice"}
-              aria-pressed={!customOpen && activeCurrency === code}
-              onClick={() => chooseCurrency(code)}
-            >
-              {currencyLabel(code)}
-            </button>
-          ))}
+      <div className="settings-menu" role="group" aria-label={t("settings.title")}>
+        {sections.map((id) => (
           <button
-            type="button"
-            className={customOpen ? "choice active" : "choice"}
-            aria-pressed={customOpen}
-            aria-expanded={customOpen}
-            aria-controls="settings-custom-currency"
-            onClick={openCustomCurrency}
+            key={id}
+            id={`show-${id}`}
+            aria-controls={`settings-${id}`}
+            aria-pressed={active === id}
+            onClick={() => setActive(id)}
           >
-            {t("settings.currency.other")}
+            {t(`settings.sections.${id}`)}
           </button>
-        </div>
-        {customOpen && (
-          <div className="field" id="settings-custom-currency" style={{ marginTop: 12 }}>
-            <label htmlFor="settings-custom-currency-input">
-              {t("settings.currency.customLabel")}
-            </label>
-            <input
-              id="settings-custom-currency-input"
-              ref={customInput}
-              value={customDraft}
-              maxLength={CUSTOM_MAX_LENGTH}
-              placeholder={t("settings.currency.customPlaceholder")}
-              autoComplete="off"
-              spellCheck={false}
-              onChange={(e) => setCustomDraft(e.target.value)}
-              onBlur={applyCustomCurrency}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  e.currentTarget.blur();
-                }
-              }}
-            />
-          </div>
-        )}
-        <p className="subtitle" style={{ marginBottom: 0 }}>
-          {t("settings.currency.subtitle")}
-        </p>
+        ))}
       </div>
 
-      <div className="panel" style={{ marginBottom: 24 }}>
-        <h3 style={{ marginTop: 0 }}>{t("settings.account.title")}</h3>
-        <div className="toolbar" style={{ marginBottom: 0 }}>
-          {email && <span className="subtitle" style={{ margin: 0 }}>{email}</span>}
-          <button
-            className="ghost"
-            style={{ marginLeft: "auto" }}
-            onClick={() => supabase.auth.signOut()}
-          >
-            {t("settings.account.signOut")}
-          </button>
-        </div>
-      </div>
-
-      <HouseholdPanel household={household} online={online} />
-
-      <div className="panel" style={{ marginBottom: 24 }}>
-        <h3 style={{ marginTop: 0 }}>
-          {household?.kind === "single"
-            ? t("settings.names.singleTitle")
-            : t("settings.names.coupleTitle")}
-        </h3>
-        {household?.kind === "single" ? (
-          <div className="field">
-            <label>{t("settings.names.singleLabel")}</label>
-            <input
-              value={names?.p1 ?? ""}
-              onChange={(e) => setNames((d) => ({ p1: e.target.value, p2: d?.p2 ?? "" }))}
-              disabled={!online || !names}
-            />
+      <section id="settings-preferences" aria-labelledby="show-preferences" hidden={active !== "preferences"}>
+        <div className="panel">
+          <h3 style={{ marginTop: 0 }}>{t("settings.language.title")}</h3>
+          <div className="choice-row" role="group" aria-label={t("settings.language.title")}>
+            {LANGUAGES.map((code) => (
+              <button
+                key={code}
+                type="button"
+                className={activeLanguage === code ? "choice active" : "choice"}
+                aria-pressed={activeLanguage === code}
+                lang={code === "pt" ? "pt-PT" : code}
+                onClick={() => void setLanguage(code)}
+              >
+                {t(`settings.language.${code}`)}
+              </button>
+            ))}
           </div>
-        ) : (
-          <div className="field-row">
+          <p className="subtitle" style={{ marginBottom: 0 }}>
+            {t("settings.language.subtitle")}
+          </p>
+        </div>
+
+        <div className="panel">
+          <h3 style={{ marginTop: 0 }}>{t("settings.currency.title")}</h3>
+          <div className="choice-row" role="group" aria-label={t("settings.currency.title")}>
+            {currencyChoices().map((code) => (
+              <button
+                key={code}
+                type="button"
+                className={!customOpen && activeCurrency === code ? "choice active" : "choice"}
+                aria-pressed={!customOpen && activeCurrency === code}
+                onClick={() => chooseCurrency(code)}
+              >
+                {currencyLabel(code)}
+              </button>
+            ))}
+            <button
+              type="button"
+              className={customOpen ? "choice active" : "choice"}
+              aria-pressed={customOpen}
+              aria-expanded={customOpen}
+              aria-controls="settings-custom-currency"
+              onClick={openCustomCurrency}
+            >
+              {t("settings.currency.other")}
+            </button>
+          </div>
+          {customOpen && (
+            <div className="field" id="settings-custom-currency" style={{ marginTop: 12 }}>
+              <label htmlFor="settings-custom-currency-input">
+                {t("settings.currency.customLabel")}
+              </label>
+              <input
+                id="settings-custom-currency-input"
+                ref={customInput}
+                value={customDraft}
+                maxLength={CUSTOM_MAX_LENGTH}
+                placeholder={t("settings.currency.customPlaceholder")}
+                autoComplete="off"
+                spellCheck={false}
+                onChange={(e) => setCustomDraft(e.target.value)}
+                onBlur={applyCustomCurrency}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    e.currentTarget.blur();
+                  }
+                }}
+              />
+            </div>
+          )}
+          <p className="subtitle" style={{ marginBottom: 0 }}>
+            {t("settings.currency.subtitle")}
+          </p>
+        </div>
+
+        <div className="panel">
+          <h3 style={{ marginTop: 0 }}>{t("settings.account.title")}</h3>
+          <div className="toolbar" style={{ marginBottom: 0 }}>
+            {email && <span className="subtitle" style={{ margin: 0 }}>{email}</span>}
+            <button
+              className="ghost"
+              style={{ marginLeft: "auto" }}
+              onClick={() => supabase.auth.signOut()}
+            >
+              {t("settings.account.signOut")}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="settings-household" aria-labelledby="show-household" hidden={active !== "household"}>
+        <HouseholdPanel household={household} online={online} />
+
+        <div className="panel">
+          <h3 style={{ marginTop: 0 }}>
+            {household?.kind === "single"
+              ? t("settings.names.singleTitle")
+              : t("settings.names.coupleTitle")}
+          </h3>
+          {household?.kind === "single" ? (
             <div className="field">
-              <label>{t("settings.names.p1")}</label>
+              <label>{t("settings.names.singleLabel")}</label>
               <input
                 value={names?.p1 ?? ""}
                 onChange={(e) => setNames((d) => ({ p1: e.target.value, p2: d?.p2 ?? "" }))}
                 disabled={!online || !names}
               />
             </div>
-            <div className="field">
-              <label>{t("settings.names.p2")}</label>
-              <input
-                value={names?.p2 ?? ""}
-                onChange={(e) => setNames((d) => ({ p1: d?.p1 ?? "", p2: e.target.value }))}
-                disabled={!online || !names}
-              />
+          ) : (
+            <div className="field-row">
+              <div className="field">
+                <label>{t("settings.names.p1")}</label>
+                <input
+                  value={names?.p1 ?? ""}
+                  onChange={(e) => setNames((d) => ({ p1: e.target.value, p2: d?.p2 ?? "" }))}
+                  disabled={!online || !names}
+                />
+              </div>
+              <div className="field">
+                <label>{t("settings.names.p2")}</label>
+                <input
+                  value={names?.p2 ?? ""}
+                  onChange={(e) => setNames((d) => ({ p1: d?.p1 ?? "", p2: e.target.value }))}
+                  disabled={!online || !names}
+                />
+              </div>
             </div>
-          </div>
-        )}
-        <div className="toolbar" style={{ marginTop: 12, marginBottom: 0 }}>
-          <button
-            className="primary"
-            onClick={() => runSaveNames(saveNames)}
-            disabled={!online || !namesDirty || savingNames}
-          >
-            {t("common.save")}
-          </button>
-          {namesDirty && (
-            <span className="subtitle" style={{ margin: 0 }}>{t("common.unsavedChanges")}</span>
           )}
+          <div className="toolbar" style={{ marginTop: 12, marginBottom: 0 }}>
+            <button
+              className="primary"
+              onClick={() => runSaveNames(saveNames)}
+              disabled={!online || !namesDirty || savingNames}
+            >
+              {t("common.save")}
+            </button>
+            {namesDirty && (
+              <span className="subtitle" style={{ margin: 0 }}>{t("common.unsavedChanges")}</span>
+            )}
+          </div>
         </div>
-      </div>
 
-      {household?.kind !== "single" && (
-        <SettlementMethodsPanel config={config} online={online} />
-      )}
+        {household?.kind !== "single" && (
+          <SettlementMethodsPanel config={config} online={online} />
+        )}
+      </section>
 
-      <div className="panel" style={{ marginBottom: 24 }}>
-        <h3 style={{ marginTop: 0 }}>{t("settings.backup.title")}</h3>
-        <div className="toolbar" style={{ marginBottom: 0 }}>
-          <button className="primary" onClick={() => exportBackup()} disabled={importing}>
-            {t("settings.backup.export")}
-          </button>
-          <button onClick={() => fileRef.current?.click()} disabled={!online || importing}>
-            {importing ? t("settings.backup.importing") : t("settings.backup.import")}
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json"
-            style={{ display: "none" }}
-            onChange={(e) => runImport(() => onImport(e.target.files?.[0]))}
-          />
-          {status && <span className="subtitle" style={{ margin: 0 }}>{status}</span>}
+      <section id="settings-categories" aria-labelledby="show-categories" hidden={active !== "categories"}>
+        <div className="category-grid">
+          {LISTS.map(({ key, titleKey }) => (
+            <CategoryEditor
+              key={key}
+              title={t(titleKey)}
+              items={config[key] ?? []}
+              disabled={!online}
+              onAdd={(v) => addCategory(key, v)}
+              onRemove={(v) => removeCategory(key, v)}
+            />
+          ))}
         </div>
-        <p className="subtitle" style={{ marginBottom: 0 }}>
-          {t("settings.backup.note")}
-        </p>
-      </div>
+      </section>
 
-      <div className="charts">
-        {LISTS.map(({ key, titleKey }) => (
-          <CategoryEditor
-            key={key}
-            title={t(titleKey)}
-            items={config[key] ?? []}
-            disabled={!online}
-            onAdd={(v) => addCategory(key, v)}
-            onRemove={(v) => removeCategory(key, v)}
-          />
-        ))}
-      </div>
+      <section id="settings-data" aria-labelledby="show-data" hidden={active !== "data"}>
+        <div className="panel">
+          <h3 style={{ marginTop: 0 }}>{t("settings.backup.title")}</h3>
+          <div className="toolbar" style={{ marginBottom: 0 }}>
+            <button className="primary" onClick={() => exportBackup()} disabled={importing}>
+              {t("settings.backup.export")}
+            </button>
+            <button onClick={() => fileRef.current?.click()} disabled={!online || importing}>
+              {importing ? t("settings.backup.importing") : t("settings.backup.import")}
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json"
+              style={{ display: "none" }}
+              onChange={(e) => runImport(() => onImport(e.target.files?.[0]))}
+            />
+            {status && <span className="subtitle" style={{ margin: 0 }}>{status}</span>}
+          </div>
+          <p className="subtitle" style={{ marginBottom: 0 }}>
+            {t("settings.backup.note")}
+          </p>
+        </div>
 
-      <div className="panel" style={{ marginTop: 24 }}>
-        <h3 style={{ marginTop: 0 }}>{t("settings.dismantle.title")}</h3>
-        <p className="subtitle">{t("settings.dismantle.desc")}</p>
-        <button
-          className="danger-solid"
-          disabled={!online || dismantling}
-          onClick={() => setConfirmingDismantle(true)}
-        >
-          {t("settings.dismantle.button")}
-        </button>
-      </div>
+        <div className="panel settings-danger">
+          <h3 style={{ marginTop: 0 }}>{t("settings.dismantle.title")}</h3>
+          <p className="subtitle">{t("settings.dismantle.desc")}</p>
+          <button
+            className="danger-solid"
+            disabled={!online || dismantling}
+            onClick={() => setConfirmingDismantle(true)}
+          >
+            {t("settings.dismantle.button")}
+          </button>
+        </div>
+      </section>
 
       <TypedConfirmDialog
         open={confirmingDismantle}
@@ -390,7 +414,7 @@ function HouseholdPanel({ household, online }: { household: Household | null; on
   // Both people set: there is nothing left to manage, so the box disappears.
   if (household && household.memberCount >= 2) return null;
   return (
-    <div className="panel" style={{ marginBottom: 24 }}>
+    <div className="panel">
       <h3 style={{ marginTop: 0 }}>{t("settings.household.title")}</h3>
       <HouseholdBody household={household} online={online} />
     </div>
@@ -626,7 +650,7 @@ function SettlementMethodsPanel({ config, online }: { config: Config; online: bo
   }
 
   return (
-    <div className="panel" style={{ marginBottom: 24 }}>
+    <div className="panel">
       <h3 style={{ marginTop: 0 }}>{t("settings.settlement.title")}</h3>
       <p className="subtitle">{t("settings.settlement.subtitle")}</p>
 

@@ -64,7 +64,10 @@ const en = {
     checkingAccess: "Checking access…",
     signOut: "Sign out",
     signIn: {
-      prompt: "Sign in to continue.",
+      prompt: "Sign in to track your spending.",
+      install: "Add to Home Screen",
+      ios: "Share → Add to Home Screen → Open as Web App → Add",
+      android: "Menu ⋮ → Install and create shortcut → Install",
       google: "Sign in with Google",
       or: "or",
       emailPlaceholder: "you@example.com",
@@ -92,6 +95,12 @@ const en = {
   },
 
   settings: {
+    sections: {
+      preferences: "Preferences",
+      household: "Household",
+      categories: "Categories",
+      data: "Data",
+    },
     title: "Settings",
     subtitleSingle: "Edit your name, categories and back up your data.",
     subtitleCouple: "Edit people, categories and back up your data.",

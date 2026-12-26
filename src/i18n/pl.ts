@@ -62,7 +62,10 @@ const pl: typeof en = {
     checkingAccess: "Sprawdzanie dostępu…",
     signOut: "Wyloguj się",
     signIn: {
-      prompt: "Zaloguj się, aby kontynuować.",
+      prompt: "Zaloguj się, aby śledzić swoje wydatki.",
+      install: "Dodaj do ekranu początkowego",
+      ios: "Udostępnij → Do ekranu początkowego → Otwórz jako aplikację internetową → Dodaj",
+      android: "Menu ⋮ → Zainstaluj i utwórz skrót → Zainstaluj",
       google: "Zaloguj się przez Google",
       or: "lub",
       emailPlaceholder: "adres@przyklad.pl",
@@ -92,6 +95,12 @@ const pl: typeof en = {
   },
 
   settings: {
+    sections: {
+      preferences: "Preferencje",
+      household: "Domownicy",
+      categories: "Kategorie",
+      data: "Dane",
+    },
     title: "Ustawienia",
     subtitleSingle: "Edytuj swoją nazwę, kategorie i rób kopie zapasowe danych.",
     subtitleCouple: "Edytuj osoby, kategorie i rób kopie zapasowe danych.",

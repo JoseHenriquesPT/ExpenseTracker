@@ -61,7 +61,10 @@ const pt: typeof en = {
     checkingAccess: "A verificar o acesso…",
     signOut: "Terminar sessão",
     signIn: {
-      prompt: "Inicie sessão para continuar.",
+      prompt: "Inicie sessão para acompanhar as suas despesas.",
+      install: "Adicionar ao ecrã principal",
+      ios: "Partilhar → Adicionar ao ecrã principal → Abrir como aplicação web → Adicionar",
+      android: "Menu ⋮ → Instalar e criar atalho → Instalar",
       google: "Entrar com Google",
       or: "ou",
       emailPlaceholder: "email@exemplo.com",
@@ -91,6 +94,12 @@ const pt: typeof en = {
   },
 
   settings: {
+    sections: {
+      preferences: "Preferências",
+      household: "Agregado",
+      categories: "Categorias",
+      data: "Dados",
+    },
     title: "Definições",
     subtitleSingle: "Edite o seu nome, as categorias e faça cópias de segurança dos dados.",
     subtitleCouple: "Edite as pessoas, as categorias e faça cópias de segurança dos dados.",

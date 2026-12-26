@@ -126,7 +126,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-function SignIn() {
+export function SignIn() {
   const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -148,13 +148,12 @@ function SignIn() {
   }
 
   return (
-    <Centered>
+    <main className="welcome">
       <div className="panel sign-in">
-        <h1 className="brand" style={{ marginTop: 0 }}><img src="/favicon.svg" width="52" height="52" alt="" />{t("home.brand")}</h1>
+        <h1 className="brand"><img src="/favicon.svg" width="52" height="52" alt="" />{t("home.brand")}</h1>
         <p className="subtitle">{t("auth.signIn.prompt")}</p>
         <button
-          className="primary"
-          style={{ width: "100%" }}
+          className="google-login"
           onClick={() =>
             supabase.auth.signInWithOAuth({
               provider: "google",
@@ -162,10 +161,10 @@ function SignIn() {
             })
           }
         >
-          {t("auth.signIn.google")}
+          <span aria-hidden="true">G</span> {t("auth.signIn.google")}
         </button>
 
-        <p className="subtitle" style={{ margin: "16px 0 8px" }}>{t("auth.signIn.or")}</p>
+        <p className="login-divider">{t("auth.signIn.or")}</p>
         {sent ? (
           <p className="subtitle" style={{ margin: 0 }}>
             <Trans
@@ -176,7 +175,7 @@ function SignIn() {
           </p>
         ) : (
           <>
-            <div className="toolbar" style={{ marginBottom: 0 }}>
+            <div className="email-login">
               <input
                 type="email"
                 autoComplete="email"
@@ -189,15 +188,28 @@ function SignIn() {
                   if (e.key === "Enter") sendLink();
                 }}
               />
-              <button onClick={sendLink} disabled={busy || !email.trim()}>
+              <button className="primary" onClick={sendLink} disabled={busy || !email.trim()}>
                 {busy ? t("auth.signIn.sending") : t("auth.signIn.emailLink")}
               </button>
             </div>
             {error && <p style={{ color: "var(--red)", marginBottom: 0 }}>{error}</p>}
           </>
         )}
+        <details className="install-guide">
+          <summary>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <rect x="5" y="2" width="14" height="20" rx="3" />
+              <path d="M10 18h4M12 6v8m-4-4h8" />
+            </svg>
+            {t("auth.signIn.install")}
+          </summary>
+          <strong>iPhone · Safari</strong>
+          <p>{t("auth.signIn.ios")}</p>
+          <strong>Android · Chrome</strong>
+          <p>{t("auth.signIn.android")}</p>
+        </details>
       </div>
-    </Centered>
+    </main>
   );
 }
 
